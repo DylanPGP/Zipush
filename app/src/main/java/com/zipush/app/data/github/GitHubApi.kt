@@ -77,6 +77,8 @@ class GitHubApi(private val client: OkHttpClient, private val tokenProvider: () 
     companion object {
         const val BASE = "https://api.github.com"
         const val UPLOADS = "https://uploads.github.com"
+        const val ACCEPT_JSON = "application/vnd.github+json"
+        const val ACCEPT_BINARY = "application/octet-stream"
         private val JSON_TYPE = "application/json; charset=utf-8".toMediaType()
     }
 
@@ -85,7 +87,7 @@ class GitHubApi(private val client: OkHttpClient, private val tokenProvider: () 
 
         require(url.substringBefore('?').split('/').none { it == ".." || it == "." }) { "Blocked path traversal in URL" }
         val b = Request.Builder().url(url)
-            .header("Accept", "application/vnd.github+json")
+            .header("Accept", ACCEPT_JSON)
             .header("X-GitHub-Api-Version", "2022-11-28")
             .header("User-Agent", "Zipush-Android")
         if (token != null) b.header("Authorization", "Bearer $token")
@@ -442,10 +444,16 @@ class GitHubApi(private val client: OkHttpClient, private val tokenProvider: () 
         }
     }
 
+    suspend fun downloadAsset(owner: String, repo: String, id: Long, out: OutputStream) =
+        downloadTo("/repos/$owner/$repo/releases/assets/$id", out, ACCEPT_BINARY)
+
+    suspend fun downloadArtifact(owner: String, repo: String, id: Long, out: OutputStream) =
+        downloadTo("/repos/$owner/$repo/actions/artifacts/$id/zip", out)
+
     fun zipballPath(owner: String, repo: String, ref: String) = "/repos/$owner/$repo/zipball/${encPath(ref)}"
 
-    suspend fun downloadTo(path: String, out: OutputStream, onBytes: (Long) -> Unit = {}) = withContext(Dispatchers.IO) {
-        val req = builder(BASE + path, tokenProvider()).header("Accept", "application/octet-stream").get().build()
+    suspend fun downloadTo(path: String, out: OutputStream, accept: String = ACCEPT_JSON, onBytes: (Long) -> Unit = {}) = withContext(Dispatchers.IO) {
+        val req = builder(BASE + path, tokenProvider()).header("Accept", accept).get().build()
         execute(client.newCall(req)).use { r ->
             if (!r.isSuccessful) throw mapError(r, r.body?.string().orEmpty())
             val input = r.body?.byteStream() ?: throw GitHubException(ErrorKind.Other, r.code, "Empty response")

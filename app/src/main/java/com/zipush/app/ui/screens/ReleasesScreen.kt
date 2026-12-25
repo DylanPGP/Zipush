@@ -163,7 +163,7 @@ fun ReleasesScreen(c: AppContainer, nav: NavHostController, repoArg: String) {
                                             Text("${formatSize(a.size)} · " + pluralStringResource(R.plurals.release_downloads, a.downloads, a.downloads), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                         }
                                         IconButton(onClick = {
-                                            saver.save(a.name) { out -> c.api.downloadTo("/repos/${repo.owner}/${repo.name}/releases/assets/${a.id}", out) }
+                                            saver.save(a.name) { out -> c.api.downloadAsset(repo.owner, repo.name, a.id, out) }
                                         }) { Icon(Icons.Default.Download, stringResource(R.string.download)) }
                                         if (canWrite) IconButton(onClick = {
                                             scope.launch {

@@ -178,7 +178,7 @@ fun RunScreen(c: AppContainer, nav: NavHostController, owner: String, repo: Stri
                                     if (a.expired) Tag(stringResource(R.string.run_expired), StatusColors.neutral)
                                 }
                                 IconButton(enabled = !a.expired, onClick = {
-                                    saver.save(a.name + ".zip") { out -> c.api.downloadTo("/repos/$owner/$repo/actions/artifacts/${a.id}/zip", out) }
+                                    saver.save(a.name + ".zip") { out -> c.api.downloadArtifact(owner, repo, a.id, out) }
                                 }) { Icon(Icons.Default.Download, stringResource(R.string.download)) }
                             }
                         }
