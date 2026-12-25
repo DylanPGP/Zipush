@@ -1,0 +1,106 @@
+name: Android Build
+
+on:
+  push:
+    branches: [main, master]
+    paths-ignore: ["**.md", "capturas/**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Test and build APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      HAS_SIGNING: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' && secrets.ANDROID_KEYSTORE_PASSWORD != '' }}
+
+    steps:
+      - name: Require the signing secrets
+        if: github.event_name != 'pull_request' && env.HAS_SIGNING != 'true'
+        run: |
+          echo "::error::Missing signing secrets"
+          exit 1
+
+      - name: Check out the repository
+        uses: actions/checkout@v6
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle (with cache)
+        uses: gradle/actions/setup-gradle@v5
+
+      - name: Install the Android SDK packages
+        run: |
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          (yes || true) | "$SDKMANAGER" --licenses > /dev/null || true
+          "$SDKMANAGER" "platforms;android-34" "build-tools;34.0.0"
+
+      - name: Prepare the signing key
+        if: env.HAS_SIGNING == 'true'
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS || 'zipush' }}
+        run: |
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode --ignore-garbage > "$RUNNER_TEMP/zipush.jks"
+          if ! keytool -list -keystore "$RUNNER_TEMP/zipush.jks" -storepass:env KEYSTORE_PASSWORD -alias "$KEY_ALIAS" > /dev/null; then
+            echo "::error::The signing key could not be opened"
+            exit 1
+          fi
+          echo "ZIPUSH_KEYSTORE_PATH=$RUNNER_TEMP/zipush.jks" >> "$GITHUB_ENV"
+
+      - name: Test and build
+        env:
+          ZIPUSH_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ZIPUSH_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS || 'zipush' }}
+          ZIPUSH_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD || secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [ "$HAS_SIGNING" = "true" ]; then VARIANT=assembleRelease; else VARIANT=assembleDebug; fi
+          bash gradlew --no-daemon --stacktrace testDebugUnitTest "$VARIANT"
+
+      - name: Delete the signing key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/zipush.jks"
+
+      - name: Collect the APK
+        run: |
+          VERSION=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts)
+          mkdir -p dist
+          if [ "$HAS_SIGNING" = "true" ]; then
+            cp app/build/outputs/apk/release/app-release.apk "dist/Zipush-$VERSION.apk"
+            "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --print-certs "dist/Zipush-$VERSION.apk"
+          else
+            cp app/build/outputs/apk/debug/app-debug.apk "dist/Zipush-$VERSION-debug.apk"
+          fi
+          {
+            echo "## Zipush $VERSION"
+            ls -1 dist | sed 's/^/- /'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the APK
+        uses: actions/upload-artifact@v6
+        with:
+          name: Zipush-APK
+          path: dist/*.apk
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Upload the test report
+        if: failure()
+        uses: actions/upload-artifact@v6
+        with:
+          name: test-report
+          path: app/build/reports/tests/
+          if-no-files-found: ignore
