@@ -14,8 +14,9 @@ Sin Termux y sin ordenador.
 ![Android](https://img.shields.io/badge/Android-8.0%2B-black?style=flat-square&logo=android&logoColor=white)
 [![Licencia](https://img.shields.io/badge/licencia-AGPL--3.0-black?style=flat-square)](LICENSE)
 
-<a href="https://zapstore.dev/apps/com.zipush.app"><img src="https://zapstore.dev/public/get-it-on-zapstore.svg" alt="Get it on Zapstore" height="50" /></a>
-<a href="https://rookieenough.github.io/Orion-Data/app/?id=zipush"><img src="https://raw.githubusercontent.com/RookieEnough/Orion-Store/main/assets/orion-badge.png" alt="Get it on Orion Store" height="50" /></a>
+<a href="https://zapstore.dev/apps/com.zipush.app"><img align="middle" src="https://zapstore.dev/public/get-it-on-zapstore.svg" alt="Get it on Zapstore" height="50" /></a>
+<a href="https://rookieenough.github.io/Orion-Data/app/?id=zipush"><img align="middle" src="https://raw.githubusercontent.com/RookieEnough/Orion-Store/main/assets/orion-badge.png" alt="Get it on Orion Store" height="50" /></a>
+<a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium%3A%2F%2Fadd%2Fhttps%3A%2F%2Fgithub.com%2FDylanPGP%2FZipush"><img align="middle" src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" alt="Get it on Obtainium" height="73" /></a>
 
 [Descargar](https://github.com/DylanPGP/Zipush/releases/latest) · [Reportar un error](https://github.com/DylanPGP/Zipush/issues)
 
@@ -41,7 +42,7 @@ Sin Termux y sin ordenador.
 
 ## Instalación
 
-1. Instálala desde [Zapstore](https://zapstore.dev/apps/com.zipush.app) o descarga el APK desde [Releases](https://github.com/DylanPGP/Zipush/releases/latest).
+1. Instálala desde [Zapstore](https://zapstore.dev/apps/com.zipush.app), agrégala en Obtainium con la URL de este repositorio o descarga el APK desde [Releases](https://github.com/DylanPGP/Zipush/releases/latest).
 2. Si usas el APK, ábrelo y permite la instalación si Android lo pide.
 3. Conecta tu cuenta con un token de GitHub. La app te lleva a la página para crearlo.
 
