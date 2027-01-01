@@ -33,8 +33,10 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -58,6 +60,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -235,8 +238,15 @@ fun ScreenScaffold(
     floating: @Composable () -> Unit = {},
     content: @Composable (PaddingValues) -> Unit
 ) {
+    val barSpace = LocalBottomBarSpace.current
+    // Con la barra flotante visible el contenido llega hasta el borde inferior: el margen
+    // de abajo lo pone cada pantalla dentro de su scroll, no el Scaffold.
+    val insets = ScaffoldDefaults.contentWindowInsets.let {
+        if (barSpace > 0.dp) it.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top) else it
+    }
     Scaffold(
         containerColor = Color.Transparent,
+        contentWindowInsets = insets,
 
         contentColor = MaterialTheme.colorScheme.onBackground,
         topBar = {
@@ -253,7 +263,7 @@ fun ScreenScaffold(
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent, scrolledContainerColor = Color.Transparent)
             )
         },
-        floatingActionButton = floating,
+        floatingActionButton = { Box(Modifier.padding(bottom = barSpace)) { floating() } },
         snackbarHost = { if (snackbar != null) SnackbarHost(snackbar) },
         content = content
     )

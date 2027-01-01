@@ -4,6 +4,7 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import android.net.Uri
+import android.os.Bundle
 import android.widget.Toast
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateContentSize
@@ -83,6 +84,10 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.createSavedStateHandle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import com.zipush.app.AppContainer
 import com.zipush.app.R
@@ -112,6 +117,7 @@ import kotlinx.coroutines.launch
 
 private const val MAX_EDIT_BYTES = 1_000_000L
 private const val MAX_HIGHLIGHT_EDIT_CHARS = 200_000
+private const val MAX_SAVED_DRAFT_CHARS = 50_000
 private val IMAGE_EXT = setOf("png", "jpg", "jpeg", "gif", "webp", "bmp")
 
 private const val WORKFLOW_TEMPLATE = """name: CI
@@ -129,6 +135,31 @@ jobs:
       - name: Say hello
         run: echo "Hello from GitHub Actions"
 """
+
+// Borrador sin guardar. Va en un ViewModel y no en rememberSaveable porque aquí se editan archivos
+// de hasta 1 MB y Android cierra la app si el estado guardado ronda ese tamaño. Así el texto aguanta
+// el giro de pantalla con cualquier tamaño; al Bundle solo van los borradores pequeños, por si el
+// sistema mata el proceso en segundo plano.
+private class FileDraft(handle: SavedStateHandle) : ViewModel() {
+    var text by mutableStateOf<String?>(null)
+        private set
+    var baseSha: String? = null
+        private set
+
+    init {
+        handle.get<Bundle>("draft")?.let { text = it.getString("text"); baseSha = it.getString("sha") }
+        handle.setSavedStateProvider("draft") {
+            Bundle().apply {
+                text?.takeIf { it.length <= MAX_SAVED_DRAFT_CHARS }?.let { putString("text", it); putString("sha", baseSha) }
+            }
+        }
+    }
+
+    fun update(value: String, initial: String, sha: String?) {
+        if (text == null) baseSha = sha
+        text = value.takeIf { it != initial }
+    }
+}
 
 @Composable
 fun FileEditorScreen(
@@ -222,9 +253,11 @@ private fun FileBody(
     var renaming by remember { mutableStateOf(false) }
 
     val original = remember(file) { if (file != null && isText) String(file.bytes, Charsets.UTF_8) else "" }
-    var filePath by remember { mutableStateOf(if (isNew && template == "workflow") ".github/workflows/new-workflow.yml" else path) }
-    var text by remember { mutableStateOf(if (isNew && template == "workflow") WORKFLOW_TEMPLATE else original) }
-    var message by remember { mutableStateOf("") }
+    var filePath by rememberSaveable { mutableStateOf(if (isNew && template == "workflow") ".github/workflows/new-workflow.yml" else path) }
+    val initial = if (isNew && template == "workflow") WORKFLOW_TEMPLATE else original
+    val draft = viewModel { FileDraft(createSavedStateHandle()) }
+    val text = draft.text ?: initial
+    var message by rememberSaveable { mutableStateOf("") }
 
     val saver = rememberFileSaver { err ->
         Toast.makeText(context, if (err == null) context.getString(R.string.download_done) else describeError(context, err), Toast.LENGTH_SHORT).show()
@@ -312,7 +345,7 @@ private fun FileBody(
         Box(Modifier.weight(1f).fillMaxWidth()) {
             when {
                 editing -> EditorPane(
-                    isNew = isNew, filePath = filePath, onPath = { filePath = it }, text = text, onText = { text = it },
+                    isNew = isNew, filePath = filePath, onPath = { filePath = it }, text = text, onText = { draft.update(it, initial, file?.sha) },
                     fileName = fileName
                 )
                 !isText && file != null && ext in IMAGE_EXT && !tooBig -> ImagePane(file)
@@ -352,7 +385,9 @@ private fun FileBody(
                         } else {
                             run {
                                 val id = c.settings.identity.value.toCommitIdentity()
-                                c.api.putFile(owner, repo, pathClean!!, text.toByteArray(Charsets.UTF_8), message.ifBlank { defaultMsg }, branch, file?.sha, id)
+                                // Al girar se vuelve a descargar el archivo. Se envía el sha sobre el que se empezó a
+                                // editar para que GitHub responda 409 si alguien lo cambió, en vez de pisar su commit.
+                                c.api.putFile(owner, repo, pathClean!!, text.toByteArray(Charsets.UTF_8), message.ifBlank { defaultMsg }, branch, draft.baseSha ?: file?.sha, id)
                                 Toast.makeText(context, R.string.saved_ok, Toast.LENGTH_SHORT).show()
                                 nav.popBackStack()
                             }

@@ -71,6 +71,7 @@ import com.zipush.app.ui.AppCard
 import com.zipush.app.ui.Dropdown
 import com.zipush.app.ui.ErrorBox
 import com.zipush.app.ui.JumpButtons
+import com.zipush.app.ui.LocalBottomBarSpace
 import com.zipush.app.ui.Routes
 import com.zipush.app.ui.ScreenScaffold
 import com.zipush.app.ui.SectionTitle
@@ -145,7 +146,7 @@ fun UploadScreen(c: AppContainer, nav: NavHostController, initRepo: String, init
     ) { pad ->
         LazyColumn(
             state = list, modifier = Modifier.padding(pad).imePadding(),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 120.dp),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 120.dp + LocalBottomBarSpace.current),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             item {

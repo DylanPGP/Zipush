@@ -40,6 +40,7 @@ import com.zipush.app.R
 import com.zipush.app.ui.EmptyState
 import com.zipush.app.ui.ErrorBox
 import com.zipush.app.ui.LoadingBox
+import com.zipush.app.ui.LocalBottomBarSpace
 import com.zipush.app.ui.Routes
 import com.zipush.app.ui.ScreenScaffold
 import com.zipush.app.ui.describeError
@@ -67,7 +68,7 @@ fun ReposScreen(c: AppContainer, nav: NavHostController) {
     ) { pad ->
         LazyColumn(
             Modifier.padding(pad),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 96.dp),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 96.dp + LocalBottomBarSpace.current),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             item {

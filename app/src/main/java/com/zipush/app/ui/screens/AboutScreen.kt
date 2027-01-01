@@ -86,7 +86,6 @@ fun AboutScreen(c: AppContainer, nav: NavHostController) {
             val copiedMsg = stringResource(R.string.about_address_copied)
             com.zipush.app.ui.CoinCard(com.zipush.app.ui.Coin.Monero, Support.MONERO) { Toast.makeText(context, copiedMsg, Toast.LENGTH_SHORT).show() }
             com.zipush.app.ui.CoinCard(com.zipush.app.ui.Coin.Bitcoin, Support.BITCOIN) { Toast.makeText(context, copiedMsg, Toast.LENGTH_SHORT).show() }
-            Text(stringResource(R.string.about_verify_address), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
             Text(
                 stringResource(R.string.about_thanks), Modifier.fillMaxWidth().padding(top = 4.dp),

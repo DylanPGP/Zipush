@@ -367,7 +367,6 @@
     <string name="about_support_body">Zipush es gratis y no incluye rastreadores. Si quieres apoyar el proyecto, puedes dejar una estrella en el repositorio, o donando en btc o monero</string>
     <string name="about_stars">Dar una estrella</string>
     <string name="about_donate">Donar</string>
-    <string name="about_verify_address">Revisa los primeros y últimos caracteres de la dirección al pegarla, antes de enviar nada.</string>
     <string name="about_address_copied">Dirección copiada</string>
     <string name="about_copy_address">Copiar dirección</string>
     <string name="nav_clone">Clonar</string>
@@ -398,7 +397,7 @@
     <string name="notify_section">Notificaciones</string>
     <string name="notify_on_success">Cuando un workflow funciona</string>
     <string name="notify_on_failure">Cuando un workflow falla</string>
-    <string name="notify_note">Cubre tus 12 repositorios actualizados más recientemente. Zipush revisa cada 15 minutos aproximadamente, y más seguido mientras hay una ejecución en curso. Android puede retrasarlo para ahorrar batería.</string>
+    <string name="notify_note">Puede retrasarse para ahorrar batería.</string>
     <string name="notify_blocked">Las notificaciones están bloqueadas. Permítelas para Zipush en los ajustes de Android.</string>
     <string name="notify_channel">GitHub Actions</string>
     <string name="notify_ok">%1$s funcionó</string>

@@ -60,6 +60,7 @@ import com.zipush.app.core.ZipPaths
 import com.zipush.app.data.github.Repo
 import com.zipush.app.ui.AppCard
 import com.zipush.app.ui.ErrorBox
+import com.zipush.app.ui.LocalBottomBarSpace
 import com.zipush.app.ui.ScreenScaffold
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
@@ -129,7 +130,8 @@ fun CloneScreen(c: AppContainer, nav: NavHostController, initialLink: String = "
 
     ScreenScaffold(title = stringResource(R.string.clone_title), onBack = if (nested) ({ nav.popBackStack() }) else null) { pad ->
         Column(
-            Modifier.padding(pad).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
+            Modifier.padding(pad).verticalScroll(rememberScrollState())
+                .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp + LocalBottomBarSpace.current),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             Text(stringResource(R.string.clone_note), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)

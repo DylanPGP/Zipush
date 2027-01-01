@@ -367,7 +367,6 @@
     <string name="about_support_body">Zipush is free and has no trackers. If you want to support the project, you can leave a star on the repository, or donate in btc or monero</string>
     <string name="about_stars">Give a star</string>
     <string name="about_donate">Donate</string>
-    <string name="about_verify_address">Check the first and last characters of the address after pasting it, before sending anything.</string>
     <string name="about_address_copied">Address copied</string>
     <string name="about_copy_address">Copy address</string>
     <string name="nav_clone">Clone</string>
@@ -398,7 +397,7 @@
     <string name="notify_section">Notifications</string>
     <string name="notify_on_success">When a workflow succeeds</string>
     <string name="notify_on_failure">When a workflow fails</string>
-    <string name="notify_note">Covers your 12 most recently updated repositories. Zipush checks about every 15 minutes, and more often while a run is in progress. Android may delay it to save battery.</string>
+    <string name="notify_note">May be delayed to save battery.</string>
     <string name="notify_blocked">Notifications are blocked. Allow them for Zipush in the Android settings.</string>
     <string name="notify_channel">GitHub Actions</string>
     <string name="notify_ok">%1$s succeeded</string>

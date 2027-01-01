@@ -76,6 +76,7 @@ import com.zipush.app.data.prefs.Appearance
 import com.zipush.app.data.prefs.NotifyRuns
 import com.zipush.app.data.prefs.ThemeMode
 import com.zipush.app.ui.AccountsSection
+import com.zipush.app.ui.LocalBottomBarSpace
 import com.zipush.app.ui.Routes
 import com.zipush.app.ui.ScreenScaffold
 import com.zipush.app.ui.SectionTitle
@@ -160,7 +161,7 @@ fun SettingsScreen(c: AppContainer, nav: NavHostController) {
             }
             Text(
                 stringResource(R.string.settings_version, version),
-                Modifier.fillMaxWidth().padding(bottom = 24.dp), style = MaterialTheme.typography.bodySmall,
+                Modifier.fillMaxWidth().padding(bottom = 24.dp + LocalBottomBarSpace.current), style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = androidx.compose.ui.text.style.TextAlign.Center
             )
         }

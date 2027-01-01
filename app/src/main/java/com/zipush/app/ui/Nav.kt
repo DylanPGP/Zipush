@@ -26,10 +26,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CloudUpload
 import androidx.compose.material.icons.filled.Folder
@@ -42,6 +39,10 @@ import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.LaunchedEffect
@@ -52,7 +53,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavHostController
@@ -158,6 +162,10 @@ fun NavHostController.openTab(route: String) {
 private fun rememberNested(nav: NavHostController): Boolean =
     rememberSaveable { nav.previousBackStackEntry?.destination?.route != Routes.HOME }
 
+// Alto que ocupa la barra flotante, 0 en las pantallas que no la muestran.
+// Cada pestaña lo suma al final de su scroll para que el último elemento no quede tapado.
+val LocalBottomBarSpace = compositionLocalOf { 0.dp }
+
 @Composable
 fun MainNav(c: AppContainer) {
     val nav = rememberNavController()
@@ -172,10 +180,13 @@ fun MainNav(c: AppContainer) {
         openRun?.let { r -> c.openRun.value = null; nav.navigate(Routes.run(r.owner, r.repo, r.id)) }
     }
 
-    Column(Modifier.fillMaxSize()) {
-        Box(
-            Modifier.weight(1f).then(if (showBar) Modifier.consumeWindowInsets(WindowInsets.navigationBars) else Modifier)
-        ) {
+    var barHeight by remember { mutableStateOf(0.dp) }
+    val density = LocalDensity.current
+
+    // La barra va encima del contenido y no debajo en una Column: así no reserva una franja
+    // con el color de fondo y las tarjetas se ven pasar por detrás.
+    Box(Modifier.fillMaxSize()) {
+        CompositionLocalProvider(LocalBottomBarSpace provides if (showBar) barHeight else 0.dp) {
             NavHost(
                 navController = nav,
                 startDestination = Routes.HOME,
@@ -254,12 +265,15 @@ fun MainNav(c: AppContainer) {
                 ) { e -> ReleasesScreen(c, nav, e.arg("repo")) }
             }
         }
-        if (showBar) BottomBar(nav, top)
+        if (showBar) BottomBar(
+            nav, top,
+            Modifier.align(Alignment.BottomCenter).onSizeChanged { barHeight = with(density) { it.height.toDp() } }
+        )
     }
 }
 
 @Composable
-private fun BottomBar(nav: NavHostController, current: String?) {
+private fun BottomBar(nav: NavHostController, current: String?, modifier: Modifier = Modifier) {
     data class Item(val route: String, val base: String, val labelRes: Int, val icon: androidx.compose.ui.graphics.vector.ImageVector)
     val items = listOf(
         Item(Routes.HOME, "home", R.string.nav_home, Icons.Default.Home),
@@ -269,11 +283,13 @@ private fun BottomBar(nav: NavHostController, current: String?) {
         Item(Routes.SETTINGS, "settings", R.string.nav_settings, Icons.Default.Settings)
     )
 
-    Box(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 10.dp), contentAlignment = Alignment.Center) {
+    Box(modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 10.dp), contentAlignment = Alignment.Center) {
         Row(
             Modifier.clip(RoundedCornerShape(32.dp))
                 .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                 .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(32.dp))
+                // Retiene los toques entre iconos; si no, abrirían la tarjeta que haya detrás.
+                .pointerInput(Unit) {}
                 .padding(6.dp),
             horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically
         ) {

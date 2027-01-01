@@ -61,6 +61,7 @@ import com.zipush.app.data.github.Repo
 import com.zipush.app.ui.AppCard
 import com.zipush.app.ui.staggeredEntrance
 import com.zipush.app.ui.ErrorBox
+import com.zipush.app.ui.LocalBottomBarSpace
 import com.zipush.app.ui.Routes
 import com.zipush.app.ui.ScreenScaffold
 import com.zipush.app.ui.SectionTitle
@@ -88,7 +89,7 @@ fun HomeScreen(c: AppContainer, nav: NavHostController) {
     ) { pad ->
         LazyColumn(
             Modifier.padding(pad),
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp + LocalBottomBarSpace.current),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             item { Greeting(user?.displayName.orEmpty(), Modifier.staggeredEntrance(0)) { com.zipush.app.ui.AccountSwitcher(c, user?.avatarUrl) } }

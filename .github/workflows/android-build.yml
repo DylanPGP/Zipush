@@ -20,7 +20,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
-      HAS_SIGNING: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' && secrets.ANDROID_KEYSTORE_PASSWORD != '' }}
+      # Un PR ejecuta código que nadie ha revisado todavía, así que nunca debe ver la clave de firma.
+      # Los PR solo prueban y generan el APK debug; se firma al hacer push a main o al lanzarlo a mano.
+      HAS_SIGNING: ${{ github.event_name != 'pull_request' && secrets.ANDROID_KEYSTORE_BASE64 != '' && secrets.ANDROID_KEYSTORE_PASSWORD != '' }}
 
     steps:
       - name: Require the signing secrets
@@ -61,14 +63,18 @@ jobs:
           fi
           echo "ZIPUSH_KEYSTORE_PATH=$RUNNER_TEMP/zipush.jks" >> "$GITHUB_ENV"
 
-      - name: Test and build
+      - name: Test and build the debug APK
+        if: env.HAS_SIGNING != 'true'
+        run: bash gradlew --no-daemon --stacktrace testDebugUnitTest assembleDebug
+
+      # Paso aparte para que las contraseñas solo existan en el entorno cuando de verdad se firma.
+      - name: Test and build the signed APK
+        if: env.HAS_SIGNING == 'true'
         env:
           ZIPUSH_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ZIPUSH_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS || 'zipush' }}
           ZIPUSH_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD || secrets.ANDROID_KEYSTORE_PASSWORD }}
-        run: |
-          if [ "$HAS_SIGNING" = "true" ]; then VARIANT=assembleRelease; else VARIANT=assembleDebug; fi
-          bash gradlew --no-daemon --stacktrace testDebugUnitTest "$VARIANT"
+        run: bash gradlew --no-daemon --stacktrace testDebugUnitTest assembleRelease
 
       - name: Delete the signing key
         if: always()
